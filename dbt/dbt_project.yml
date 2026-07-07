@@ -1,0 +1,13 @@
+name: "igaming_player_analytics"
+version: "1.0.0"
+config-version: 2
+profile: "igaming"
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  igaming_player_analytics:
+    staging:
+      +materialized: view

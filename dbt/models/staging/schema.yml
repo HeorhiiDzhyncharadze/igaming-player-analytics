@@ -1,0 +1,170 @@
+version: 2
+
+models:
+  - name: stg_players
+    description: Гравці, приведені до консистентного стилю (типи, lowercase segment).
+    columns:
+      - name: player_id
+        description: Первинний ключ гравця.
+        tests:
+          - not_null
+          - unique
+      - name: signup_date
+        description: Дата реєстрації.
+      - name: segment
+        description: "Сегмент гравця (lowercase): casual / regular / vip."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["casual", "regular", "vip"]
+      - name: country
+        description: Країна гравця.
+      - name: currency
+        description: Валюта гравця.
+
+  - name: stg_acquisition_channels
+    description: Канали залучення, приведені до консистентного стилю.
+    columns:
+      - name: channel_id
+        description: Первинний ключ каналу.
+        tests:
+          - not_null
+          - unique
+      - name: channel_name
+        description: Назва каналу.
+      - name: channel_type
+        description: "Тип каналу (lowercase): organic / paid / affiliate."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["organic", "paid", "affiliate"]
+      - name: quality
+        description: "Якість каналу (lowercase): high / medium / low."
+
+  - name: stg_registrations
+    description: Реєстрації гравців — один рядок на гравця, з каналом і девайсом.
+    columns:
+      - name: player_id
+        description: Гравець (унікальний, бо реєстрація одна на гравця).
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_players')
+                field: player_id
+      - name: registration_date
+        description: Дата й час реєстрації (перейменовано з date).
+      - name: channel_id
+        description: Канал залучення.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_acquisition_channels')
+                field: channel_id
+      - name: device_id
+        description: Девайс реєстрації.
+
+  - name: stg_deposits
+    description: Депозити гравців.
+    columns:
+      - name: deposit_id
+        description: Первинний ключ депозиту.
+        tests:
+          - not_null
+          - unique
+      - name: player_id
+        description: Гравець, який зробив депозит.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_players')
+                field: player_id
+      - name: deposit_date
+        description: Дата й час депозиту (перейменовано з date).
+      - name: amount
+        description: Сума депозиту.
+      - name: currency
+        description: Валюта депозиту.
+      - name: payment_method
+        description: Платіжний метод (перейменовано з method).
+
+  - name: stg_bets
+    description: Окремі ставки гравців.
+    columns:
+      - name: bet_id
+        description: Первинний ключ ставки.
+        tests:
+          - not_null
+          - unique
+      - name: player_id
+        description: Гравець, який зробив ставку.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_players')
+                field: player_id
+      - name: bet_date
+        description: Дата й час ставки (перейменовано з date).
+      - name: game_id
+        description: Гра, в якій зроблена ставка.
+      - name: stake_amount
+        description: Сума ставки (перейменовано з stake).
+      - name: result
+        description: "Результат (lowercase): win / loss."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["win", "loss"]
+      - name: payout_amount
+        description: Сума виплати (перейменовано з payout).
+
+  - name: stg_sessions
+    description: Ігрові сесії гравців.
+    columns:
+      - name: session_id
+        description: Первинний ключ сесії.
+        tests:
+          - not_null
+          - unique
+      - name: player_id
+        description: Гравець, чия це сесія.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_players')
+                field: player_id
+      - name: session_start
+        description: Початок сесії (перейменовано з start_time).
+      - name: session_end
+        description: Кінець сесії (перейменовано з end_time).
+      - name: device_id
+        description: Девайс сесії.
+      - name: game_id
+        description: Гра сесії.
+
+  - name: stg_withdrawals
+    description: Виведення коштів гравцями.
+    columns:
+      - name: withdrawal_id
+        description: Первинний ключ виведення.
+        tests:
+          - not_null
+          - unique
+      - name: player_id
+        description: Гравець, який вивів кошти.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_players')
+                field: player_id
+      - name: withdrawal_date
+        description: Дата й час виведення (перейменовано з date).
+      - name: amount
+        description: Сума виведення.
+      - name: currency
+        description: Валюта виведення.

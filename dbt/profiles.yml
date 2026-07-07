@@ -1,0 +1,7 @@
+igaming:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../warehouse/igaming.duckdb"
+      threads: 4

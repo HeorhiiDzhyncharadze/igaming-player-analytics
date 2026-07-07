@@ -1,0 +1,112 @@
+version: 2
+
+sources:
+  - name: igaming
+    description: >
+      Сирі таблиці, згенеровані scripts/generate_data.py і завантажені в
+      warehouse/igaming.duckdb скриптом scripts/load_duckdb.py.
+      Схема в DuckDB — "main" (default).
+    database: igaming
+    schema: main
+    tables:
+      - name: players
+        description: Довідник гравців — один рядок на гравця, сегмент і країна визначені на момент реєстрації.
+        columns:
+          - name: player_id
+            description: Первинний ключ гравця.
+          - name: signup_date
+            description: Дата реєстрації гравця.
+          - name: segment
+            description: "Сегмент гравця за цінністю: casual / regular / VIP."
+          - name: country
+            description: Країна гравця (ISO-2 код).
+          - name: currency
+            description: Валюта розрахунків гравця, похідна від country.
+
+      - name: acquisition_channels
+        description: Довідник каналів залучення трафіку.
+        columns:
+          - name: channel_id
+            description: Первинний ключ каналу.
+          - name: channel_name
+            description: Назва каналу (напр. "Facebook Ads").
+          - name: channel_type
+            description: "Тип каналу: organic / paid / affiliate."
+          - name: quality
+            description: "Якість каналу (high/medium/low) — визначає, яка частка реєстрацій конвертується в депозит."
+
+      - name: registrations
+        description: Подія реєстрації гравця — через який канал і девайс він прийшов.
+        columns:
+          - name: player_id
+            description: Гравець, який зареєструвався (1 рядок на гравця).
+          - name: date
+            description: Дата й час реєстрації.
+          - name: channel_id
+            description: Канал залучення, через який прийшов гравець.
+          - name: device_id
+            description: Девайс, з якого відбулась реєстрація.
+
+      - name: deposits
+        description: Транзакції поповнення балансу гравцем.
+        columns:
+          - name: deposit_id
+            description: Первинний ключ депозиту.
+          - name: player_id
+            description: Гравець, який зробив депозит.
+          - name: date
+            description: Дата й час депозиту.
+          - name: amount
+            description: Сума депозиту у валюті гравця.
+          - name: currency
+            description: Валюта депозиту.
+          - name: method
+            description: Платіжний метод (card / bank_transfer / e-wallet / crypto).
+
+      - name: bets
+        description: Окремі ставки гравців у іграх.
+        columns:
+          - name: bet_id
+            description: Первинний ключ ставки.
+          - name: player_id
+            description: Гравець, який зробив ставку.
+          - name: date
+            description: Дата й час ставки.
+          - name: game_id
+            description: Гра, в якій зроблена ставка.
+          - name: stake
+            description: Сума ставки.
+          - name: result
+            description: Результат ставки (win / loss).
+          - name: payout
+            description: Сума виплати гравцю (0, якщо loss).
+
+      - name: sessions
+        description: Ігрові сесії гравців (початок/кінець, девайс, гра).
+        columns:
+          - name: session_id
+            description: Первинний ключ сесії.
+          - name: player_id
+            description: Гравець, чия це сесія.
+          - name: start_time
+            description: Початок сесії.
+          - name: end_time
+            description: Кінець сесії.
+          - name: device_id
+            description: Девайс, з якого йшла сесія.
+          - name: game_id
+            description: Гра, в яку грали в цій сесії.
+
+      - name: withdrawals
+        description: Транзакції виведення коштів гравцем.
+        columns:
+          - name: withdrawal_id
+            description: Первинний ключ виведення.
+          - name: player_id
+            description: Гравець, який вивів кошти.
+          - name: date
+            description: Дата й час виведення.
+          - name: amount
+            description: Сума виведення у валюті гравця.
+          - name: currency
+            description: Валюта виведення.
