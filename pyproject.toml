@@ -1,0 +1,14 @@
+[project]
+name = "igaming-player-analytics"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.5.4",
+    "faker>=40.28.1",
+    "numpy>=2.5.1",
+    "pandas>=3.0.3",
+]
+
+[tool.uv.workspace]
+members = ["."]
