@@ -4,6 +4,8 @@ config-version: 2
 profile: "igaming"
 
 model-paths: ["models"]
+analysis-paths: ["analysis"]
+test-paths: ["tests"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
@@ -11,3 +13,7 @@ models:
   igaming_player_analytics:
     staging:
       +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

@@ -192,6 +192,11 @@ SEGMENT_BET_PARAMS = {
     "VIP": {"mean_bet": 60, "bets_per_active_day": 40},
 }
 HOUSE_EDGE = 0.05  # середня перевага казино -> RTP гравця ~95%
+# payout на виграші ~ stake * lognormal(mean=log(1.9), sigma=0.4), середній множник
+# E[X] = 1.9 * exp(0.5 * sigma^2) ≈ 2.058. Щоб середній RTP (win_prob * середній множник)
+# вийшов на цільові ~95%, ймовірність виграшу має бути ~0.46, а не 95% (стара формула
+# плутала "частоту виграшів" з RTP і давала гравцям 95% win rate — казино йшло в мінус).
+WIN_PROB = (1 - HOUSE_EDGE) / (1.9 * np.exp(0.5 * 0.4 ** 2))
 
 
 def make_bets_and_sessions(players: pd.DataFrame, deposits: pd.DataFrame, games: pd.DataFrame, devices: pd.DataFrame):
@@ -255,7 +260,7 @@ def make_bets_and_sessions(players: pd.DataFrame, deposits: pd.DataFrame, games:
 
             for _ in range(n_bets_today):
                 stake = round(float(RNG.lognormal(mean=np.log(params["mean_bet"]), sigma=0.5)), 2)
-                is_win = RNG.random() < (1 - HOUSE_EDGE) / 2 + 0.475  # ~RTP 95%, спрощено як частота виграшів
+                is_win = RNG.random() < WIN_PROB
                 payout = round(stake * float(RNG.lognormal(mean=np.log(1.9), sigma=0.4)), 2) if is_win else 0.0
 
                 bet_rows.append({

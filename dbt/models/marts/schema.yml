@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: fct_player_ltv
+    description: "LTV-факт: 1 рядок на гравця — депозити/виведення/GGR/днів активності за весь час."
+    columns:
+      - name: player_id
+        description: Первинний ключ гравця (grain моделі).
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_players')
+                field: player_id
+      - name: channel_id
+        description: Канал залучення гравця (зі stg_registrations).
+      - name: cohort_month
+        description: Місяць реєстрації гравця (початок місяця).
+      - name: total_deposits
+        description: Сума всіх депозитів гравця.
+      - name: total_withdrawals
+        description: Сума всіх виведень гравця.
+      - name: net_revenue
+        description: total_deposits - total_withdrawals.
+      - name: total_ggr
+        description: Сумарний GGR (stake - payout) по всіх ставках гравця.
+      - name: first_bet_date
+        description: Дата першої ставки гравця (null, якщо жодної не було).
+      - name: last_bet_date
+        description: Дата останньої ставки гравця (null, якщо жодної не було).
+      - name: days_active
+        description: Кількість різних днів, коли в гравця була хоч якась активність.
+
+  - name: mart_cohort_retention
+    description: "Retention-таблиця: cohort_month x months_since_signup -> скільки гравців когорти ще активні."
+    columns:
+      - name: cohort_month
+        description: Місяць реєстрації когорти.
+      - name: months_since_signup
+        description: Скільки місяців пройшло від реєстрації до місяця активності.
+      - name: active_players
+        description: Кількість унікальних активних гравців когорти в цьому місяці.
+      - name: cohort_players
+        description: Загальний розмір когорти (скільки всього зареєструвалось того місяця).
+      - name: retention_rate
+        description: active_players / cohort_players.
+
+  - name: mart_rfm
+    description: "RFM-сегментація: 1 рядок на гравця, Recency/Frequency/Monetary + текстовий сегмент."
+    columns:
+      - name: player_id
+        description: Первинний ключ гравця (grain моделі).
+        tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_players')
+                field: player_id
+      - name: recency_days
+        description: Днів з останньої ставки до reference_date (max дати ставки в датасеті).
+      - name: frequency
+        description: Кількість активних днів гравця (days_active з fct_player_ltv).
+      - name: monetary
+        description: net_revenue гравця (з fct_player_ltv).
+      - name: r_score
+        description: NTILE(5) по recency_days, інвертований (5 = грав найнедавніше).
+      - name: f_score
+        description: NTILE(5) по frequency (5 = найактивніший).
+      - name: m_score
+        description: NTILE(5) по monetary (5 = найбільша виручка).
+      - name: rfm_segment
+        description: "Champions / Loyal / At Risk / Lost / Other — правила в коментарі до моделі."
